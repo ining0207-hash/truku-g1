@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>教師後台 - 太魯閣族語一年級學習島</title>
+<style>
+  body {
+    font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    background: #f4f6f8;
+    color: #263238;
+    margin: 0;
+    padding: 24px;
+  }
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  .header-card {
+    background: #ffffff;
+    border-left: 8px solid #c62828;
+    border-radius: 16px;
+    padding: 20px 24px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .top3-box {
+    background: #fff8e1;
+    border: 2px solid #ffb300;
+    border-radius: 16px;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+  }
+  .top3-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    margin-top: 12px;
+  }
+  .top3-item {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 14px 16px;
+    border: 1px solid #ffe082;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #ffffff;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+  }
+  th, td {
+    padding: 14px 16px;
+    text-align: left;
+    border-bottom: 1px solid #eceff1;
+  }
+  th {
+    background: #2e7d32;
+    color: white;
+    font-weight: 700;
+  }
+  .rate-bar {
+    width: 120px;
+    height: 12px;
+    background: #eceff1;
+    border-radius: 999px;
+    overflow: hidden;
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: 8px;
+  }
+  .rate-fill {
+    height: 100%;
+    background: #43a047;
+  }
+  .btn {
+    background: #0277bd;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-danger {
+    background: #d32f2f;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header-card">
+    <div>
+      <h1 style="margin:0 0 6px 0;font-size:1.6rem;">👩‍🏫 太魯閣族語一年級學習島｜教師統計後台</h1>
+      <p style="margin:0;color:#546e7a;">資料自動讀取自本機瀏覽器（localStorage），協助老師掌握全班或個別平板的易錯詞彙。</p>
+    </div>
+    <div style="display:flex;gap:10px;">
+      <button class="btn" onclick="renderDashboard()">🔄 重新整理數據</button>
+      <button class="btn btn-danger" onclick="resetAllStats()">🗑️ 清除重設紀錄</button>
+    </div>
+  </div>
+
+  <div class="top3-box">
+    <h2 style="margin:0;font-size:1.3rem;color:#e65100;">⚠️ 最常錯的 3 個詞（課堂重點複習建議）</h2>
+    <div class="top3-grid" id="top3Container"></div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>區域</th>
+        <th>太魯閣族語</th>
+        <th>中文對照</th>
+        <th>答對次數</th>
+        <th>答錯次數</th>
+        <th>答對率</th>
+        <th>音檔路徑參考</th>
+      </tr>
+    </thead>
+    <tbody id="vocabTableBody"></tbody>
+  </table>
+</div>
+
+<script>
+const STORAGE_KEY = "truku_g1_island_stats_v1";
+const VOCAB_LIST = [
+  {
+    "id": "ani_1",
+    "zone": "animals",
+    "族語": "huling",
+    "中文": "狗",
+    "圖片": "images/huling.jpg",
+    "音檔路徑": "audio/huling.mp3",
+    "emoji": "🐕"
+  },
+  {
+    "id": "ani_2",
+    "zone": "animals",
+    "族語": "ngiyaw",
+    "中文": "貓",
+    "圖片": "images/ngiyaw.png",
+    "音檔路徑": "audio/ngiyaw.mp3",
+    "emoji": "🐈"
+  },
+  {
+    "id": "ani_3",
+    "zone": "animals",
+    "族語": "babuy",
+    "中文": "豬",
+    "圖片": "images/babuy.jpg",
+    "音檔路徑": "audio/babuy.mp3",
+    "emoji": "🐖"
+  },
+  {
+    "id": "ani_4",
+    "zone": "animals",
+    "族語": "kacing",
+    "中文": "牛",
+    "圖片": "images/kacing.jpg",
+    "音檔路徑": "audio/kacing.mp3",
+    "emoji": "🐂"
+  },
+  {
+    "id": "ani_5",
+    "zone": "animals",
+    "族語": "mirit",
+    "中文": "羊",
+    "圖片": "images/mirit.jpg",
+    "音檔路徑": "audio/mirit.mp3",
+    "emoji": "🐐"
+  },
+  {
+    "id": "ani_6",
+    "zone": "animals",
+    "族語": "rungay",
+    "中文": "猴",
+    "圖片": "images/rungay.jpg",
+    "音檔路徑": "audio/rungay.mp3",
+    "emoji": "🐒"
+  },
+  {
+    "id": "ani_7",
+    "zone": "animals",
+    "族語": "qowlit",
+    "中文": "鼠",
+    "圖片": "images/qowlit.jpg",
+    "音檔路徑": "audio/qowlit.mp3",
+    "emoji": "🐁"
+  },
+  {
+    "id": "ani_8",
+    "zone": "animals",
+    "族語": "rudux",
+    "中文": "雞",
+    "圖片": "images/rudux.jpg",
+    "音檔路徑": "audio/rudux.mp3",
+    "emoji": "🐓"
+  },
+  {
+    "id": "ani_9",
+    "zone": "animals",
+    "族語": "qbhni",
+    "中文": "鳥",
+    "圖片": "images/qbhni.jpg",
+    "音檔路徑": "audio/qbhni.mp3",
+    "emoji": "🐦"
+  },
+  {
+    "id": "ani_10",
+    "zone": "animals",
+    "族語": "qsurux",
+    "中文": "魚",
+    "圖片": "images/qsurux.jpg",
+    "音檔路徑": "audio/qsurux.mp3",
+    "emoji": "🐟"
+  },
+  {
+    "id": "plt_1",
+    "zone": "plants",
+    "族語": "phpah",
+    "中文": "花",
+    "圖片": "images/phpah.jpg",
+    "音檔路徑": "audio/phpah.mp3",
+    "emoji": "🌸"
+  },
+  {
+    "id": "plt_2",
+    "zone": "plants",
+    "族語": "spriq",
+    "中文": "草",
+    "圖片": "images/spriq.jpg",
+    "音檔路徑": "audio/spriq.mp3",
+    "emoji": "🌿"
+  },
+  {
+    "id": "plt_3",
+    "zone": "plants",
+    "族語": "qhuni",
+    "中文": "樹",
+    "圖片": "images/qhuni.jpg",
+    "音檔路徑": "audio/qhuni.mp3",
+    "emoji": "🌳"
+  },
+  {
+    "id": "plt_4",
+    "zone": "plants",
+    "族語": "rnabaw",
+    "中文": "葉子",
+    "圖片": "images/rnabaw.jpg",
+    "音檔路徑": "audio/rnabaw.mp3",
+    "emoji": "🍃"
+  },
+  {
+    "id": "plt_5",
+    "zone": "plants",
+    "族語": "bunga",
+    "中文": "地瓜",
+    "圖片": "images/bunga.jpg",
+    "音檔路徑": "audio/bunga.mp3",
+    "emoji": "🍠"
+  },
+  {
+    "id": "plt_6",
+    "zone": "plants",
+    "族語": "sqmu",
+    "中文": "玉米",
+    "圖片": "images/sqmu.jpg",
+    "音檔路徑": "audio/sqmu.mp3",
+    "emoji": "🌽"
+  },
+  {
+    "id": "plt_7",
+    "zone": "plants",
+    "族語": "payay",
+    "中文": "稻子",
+    "圖片": "images/payay.jpg",
+    "音檔路徑": "audio/payay.mp3",
+    "emoji": "🌾"
+  },
+  {
+    "id": "plt_8",
+    "zone": "plants",
+    "族語": "blbul",
+    "中文": "香蕉",
+    "圖片": "images/blbul.jpg",
+    "音檔路徑": "audio/blbul.mp3",
+    "emoji": "🍌"
+  },
+  {
+    "id": "plt_9",
+    "zone": "plants",
+    "族語": "mami",
+    "中文": "橘子",
+    "圖片": "images/mami.jpg",
+    "音檔路徑": "audio/mami.mp3",
+    "emoji": "🍊"
+  },
+  {
+    "id": "plt_10",
+    "zone": "plants",
+    "族語": "sibus",
+    "中文": "甘蔗",
+    "圖片": "images/sibus.jpg",
+    "音檔路徑": "audio/sibus.mp3",
+    "emoji": "🎋"
+  },
+  {
+    "id": "bdy_1",
+    "zone": "body",
+    "族語": "dowriq",
+    "中文": "眼睛",
+    "圖片": "images/dowriq.jpg",
+    "音檔路徑": "audio/dowriq.mp3",
+    "emoji": "👀"
+  },
+  {
+    "id": "bdy_2",
+    "zone": "body",
+    "族語": "birat",
+    "中文": "耳朵",
+    "圖片": "images/birat.jpg",
+    "音檔路徑": "audio/birat.mp3",
+    "emoji": "👂"
+  },
+  {
+    "id": "bdy_3",
+    "zone": "body",
+    "族語": "muhing",
+    "中文": "鼻子",
+    "圖片": "images/muhing.jpg",
+    "音檔路徑": "audio/muhing.mp3",
+    "emoji": "👃"
+  },
+  {
+    "id": "bdy_4",
+    "zone": "body",
+    "族語": "quwaq",
+    "中文": "嘴巴",
+    "圖片": "images/quwaq.jpg",
+    "音檔路徑": "audio/quwaq.mp3",
+    "emoji": "👄"
+  },
+  {
+    "id": "bdy_5",
+    "zone": "body",
+    "族語": "gupun",
+    "中文": "牙齒",
+    "圖片": "images/gupun.jpg",
+    "音檔路徑": "audio/gupun.mp3",
+    "emoji": "🦷"
+  },
+  {
+    "id": "bdy_6",
+    "zone": "body",
+    "族語": "tunux",
+    "中文": "頭",
+    "圖片": "images/tunux.jpg",
+    "音檔路徑": "audio/tunux.mp3",
+    "emoji": "🧑"
+  },
+  {
+    "id": "bdy_7",
+    "zone": "body",
+    "族語": "sneunux",
+    "中文": "頭髮",
+    "圖片": "images/sneunux.jpg",
+    "音檔路徑": "audio/sneunux.mp3",
+    "emoji": "💇"
+  },
+  {
+    "id": "bdy_8",
+    "zone": "body",
+    "族語": "dqras",
+    "中文": "臉",
+    "圖片": "images/dqras.jpg",
+    "音檔路徑": "audio/dqras.mp3",
+    "emoji": "😊"
+  },
+  {
+    "id": "bdy_9",
+    "zone": "body",
+    "族語": "baga",
+    "中文": "手",
+    "圖片": "images/baga.jpg",
+    "音檔路徑": "audio/baga.mp3",
+    "emoji": "✋"
+  },
+  {
+    "id": "bdy_10",
+    "zone": "body",
+    "族語": "qaqay",
+    "中文": "腳",
+    "圖片": "images/qaqay.jpg",
+    "音檔路徑": "audio/qaqay.mp3",
+    "emoji": "🦶"
+  }
+];
+
+const ZONE_NAMES = {
+  animals: "1. 動物",
+  plants: "2. 植物和食物",
+  body: "3. 身體部位"
+};
+
+function renderDashboard() {
+  let stats = { words: {} };
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) stats = JSON.parse(raw);
+  } catch (e) {}
+
+  const rows = VOCAB_LIST.map(w => {
+    const st = (stats.words && stats.words[w.id]) || { correct: 0, wrong: 0 };
+    const total = st.correct + st.wrong;
+    const rate = total === 0 ? null : Math.round((st.correct / total) * 100);
+    return { ...w, correct: st.correct, wrong: st.wrong, total, rate };
+  });
+
+  // 找出最常錯的 3 個詞
+  const top3 = [...rows]
+    .filter(r => r.wrong > 0)
+    .sort((a, b) => b.wrong - a.wrong || (a.rate ?? 100) - (b.rate ?? 100))
+    .slice(0, 3);
+
+  const top3El = document.getElementById("top3Container");
+  if (top3.length === 0) {
+    top3El.innerHTML = `<div style="color:#546e7a;padding:8px 0;">目前尚無答錯紀錄，請讓學生先在學習島進行練習！</div>`;
+  } else {
+    top3El.innerHTML = top3.map((item, i) => `
+      <div class="top3-item">
+        <div>
+          <div style="font-size:0.85rem;color:#e65100;font-weight:800;">第 ${i + 1} 名易錯詞</div>
+          <div style="font-size:1.35rem;font-weight:900;">${item.emoji} ${item.族語}（${item.中文}）</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:1.1rem;font-weight:800;color:#c62828;">錯 ${item.wrong} 次</div>
+          <div style="font-size:0.85rem;color:#607d8b;">答對率 ${item.rate}%</div>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  const tbody = document.getElementById("vocabTableBody");
+  tbody.innerHTML = rows.map(r => {
+    const rateDisplay = r.rate === null
+      ? `<span style="color:#90a4ae;">尚未練習</span>`
+      : `<div class="rate-bar"><div class="rate-fill" style="width:${r.rate}%;background:${r.rate < 60 ? '#e53935' : '#43a047'};"></div></div><b>${r.rate}%</b>`;
+    return `
+      <tr>
+        <td>${ZONE_NAMES[r.zone]}</td>
+        <td style="font-weight:900;font-size:1.1rem;">${r.emoji} ${r.族語}</td>
+        <td>${r.中文}</td>
+        <td style="color:#2e7d32;font-weight:700;">${r.correct}</td>
+        <td style="color:#c62828;font-weight:700;">${r.wrong}</td>
+        <td>${rateDisplay}</td>
+        <td style="font-family:monospace;font-size:0.85rem;color:#546e7a;">${r.音檔路徑}</td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function resetAllStats() {
+  if (confirm("確定要清除本機瀏覽器的所有練習統計與徽章紀錄嗎？")) {
+    localStorage.removeItem(STORAGE_KEY);
+    renderDashboard();
+  }
+}
+
+renderDashboard();
+</script>
+</body>
+</html>

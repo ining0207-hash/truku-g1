@@ -1,0 +1,1564 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>太魯閣族語一年級學習島</title>
+<style>
+  :root {
+    --bg-sky: #e0f7fa;
+    --bg-forest: #2e7d32;
+    --bg-meadow: #aed581;
+    --river-blue: #29b6f6;
+    --truku-red: #c62828;
+    --truku-black: #212121;
+    --truku-white: #ffffff;
+    --card-bg: #fffdf7;
+    --accent-gold: #ffb300;
+    --text-main: #263238;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+    background: linear-gradient(180deg, #b2ebf2 0%, #e8f5e9 45%, #c5e1a5 100%);
+    color: var(--text-main);
+    min-height: 100vh;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* 太魯閣族菱形織紋邊框 */
+  .truku-diamond-bar {
+    height: 16px;
+    width: 100%;
+    background-color: var(--truku-white);
+    background-image:
+      linear-gradient(135deg, var(--truku-red) 25%, transparent 25%),
+      linear-gradient(225deg, var(--truku-red) 25%, transparent 25%),
+      linear-gradient(45deg, var(--truku-black) 25%, transparent 25%),
+      linear-gradient(315deg, var(--truku-black) 25%, var(--truku-white) 25%);
+    background-position: 8px 0, 8px 0, 0 0, 0 0;
+    background-size: 16px 16px;
+    background-repeat: repeat-x;
+    border-bottom: 2px solid var(--truku-black);
+    flex-shrink: 0;
+  }
+
+  /* 頂部大圖示導覽列（低文字依賴） */
+  header {
+    background: rgba(255, 255, 255, 0.92);
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+    flex-wrap: wrap;
+    z-index: 20;
+  }
+
+  .brand-area {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .home-btn {
+    background: var(--truku-red);
+    color: white;
+    border: none;
+    border-radius: 18px;
+    padding: 10px 18px;
+    font-size: 1.25rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 4px 0 #8e0000;
+    transition: transform 0.1s;
+  }
+  .home-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #8e0000;
+  }
+
+  /* 徽章展示盒 */
+  .badge-rack {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #fff8e1;
+    border: 2px solid #ffe082;
+    padding: 6px 14px;
+    border-radius: 999px;
+  }
+
+  .badge-slot {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #eceff1;
+    border: 2px dashed #b0bec5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .badge-slot.earned {
+    background: #ffecb3;
+    border: 3px solid #ff8f00;
+    transform: scale(1.08);
+    box-shadow: 0 0 12px rgba(255, 179, 0, 0.6);
+  }
+
+  /* 全班合作能量條（無個人排名、無同學比較） */
+  .class-coop-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #e8f5e9;
+    border: 2px solid #81c784;
+    padding: 6px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .coop-progress-wrap {
+    width: 110px;
+    height: 16px;
+    background: #c8e6c9;
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid #4caf50;
+  }
+  .coop-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #ff7043, #ffb300);
+    width: 0%;
+    transition: width 0.5s ease;
+  }
+
+  /* 主畫面容器 */
+  main {
+    flex: 1;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    max-width: 1100px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  /* 部落小島地圖視圖 */
+  .island-map {
+    width: 100%;
+    position: relative;
+    background: radial-gradient(circle at 50% 50%, #dcedc8 0%, #9ccc65 65%, #4fc3f7 68%, #0288d1 100%);
+    border-radius: 36px;
+    padding: 28px 20px;
+    box-shadow: 0 12px 30px rgba(0, 77, 64, 0.22);
+    border: 5px solid #ffffff;
+    overflow: hidden;
+  }
+
+  /* 溪流裝飾 SVG */
+  .river-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0.75;
+  }
+
+  .map-top-banner {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .voice-guide-btn {
+    background: #0277bd;
+    color: white;
+    border: none;
+    border-radius: 999px;
+    padding: 12px 22px;
+    font-size: 1.2rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 4px 0 #01579b;
+  }
+  .voice-guide-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #01579b;
+  }
+
+  /* 部落小勇士角色 */
+  .warrior-avatar {
+    font-size: 3.4rem;
+    display: inline-block;
+    filter: drop-shadow(0 4px 6px rgba(0,0,0,0.25));
+    transition: transform 0.3s;
+  }
+  .warrior-jump {
+    animation: heroJump 0.65s ease;
+  }
+  @keyframes heroJump {
+    0% { transform: translateY(0) scale(1); }
+    35% { transform: translateY(-28px) scale(1.15); }
+    65% { transform: translateY(0) scale(0.95); }
+    85% { transform: translateY(-10px) scale(1.05); }
+    100% { transform: translateY(0) scale(1); }
+  }
+
+  /* 三大區域卡片 */
+  .zones-grid {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+    margin-top: 10px;
+  }
+
+  .zone-card {
+    background: var(--card-bg);
+    border-radius: 28px;
+    padding: 22px 18px;
+    text-align: center;
+    border: 4px solid #fff;
+    box-shadow: 0 8px 0 rgba(0,0,0,0.12);
+    cursor: pointer;
+    transition: transform 0.15s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .zone-card:hover {
+    transform: translateY(-4px);
+  }
+  .zone-card:active {
+    transform: translateY(4px);
+  }
+  .zone-card.animals { border-color: #ff8a65; background: #fff3e0; }
+  .zone-card.plants { border-color: #81c784; background: #f1f8e9; }
+  .zone-card.body { border-color: #64b5f6; background: #e3f2fd; }
+
+  .zone-icon {
+    font-size: 4.2rem;
+    line-height: 1.1;
+  }
+  .zone-title {
+    font-size: 1.55rem;
+    font-weight: 900;
+    color: #263238;
+  }
+  .zone-badge-pill {
+    background: rgba(255,255,255,0.85);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #455a64;
+  }
+
+  /* 遊戲選擇彈窗 / 遊戲舞台 */
+  .stage-box {
+    width: 100%;
+    background: var(--card-bg);
+    border-radius: 32px;
+    padding: 22px;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.14);
+    border: 4px solid #ffffff;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+  .stage-box.active {
+    display: flex;
+  }
+
+  /* 遊戲模式三大按鈕 */
+  .mode-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+    width: 100%;
+  }
+  .mode-btn {
+    border: none;
+    border-radius: 26px;
+    padding: 24px 16px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.4rem;
+    font-weight: 900;
+    color: #212121;
+    box-shadow: 0 7px 0 rgba(0,0,0,0.15);
+    transition: transform 0.1s;
+  }
+  .mode-btn:active {
+    transform: translateY(5px);
+    box-shadow: 0 2px 0 rgba(0,0,0,0.15);
+  }
+  .mode-btn.m1 { background: #ffe082; }
+  .mode-btn.m2 { background: #b3e5fc; }
+  .mode-btn.m3 { background: #f8bbd0; }
+
+  /* 題目進度點點（5 題） */
+  .dots-progress {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: center;
+  }
+  .q-dot {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #cfd8dc;
+    border: 3px solid #90a4ae;
+    transition: all 0.3s;
+  }
+  .q-dot.done {
+    background: #4caf50;
+    border-color: #1b5e20;
+    transform: scale(1.15);
+  }
+  .q-dot.current {
+    background: #ffb300;
+    border-color: #e65100;
+    transform: scale(1.25);
+  }
+
+  /* 大喇叭播放按鈕 + 跟我唸錄音按鈕 */
+  .audio-action-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .big-play-btn {
+    background: #ff7043;
+    color: white;
+    border: none;
+    border-radius: 999px;
+    padding: 16px 32px;
+    font-size: 1.5rem;
+    font-weight: 900;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 6px 0 #bf360c;
+  }
+  .big-play-btn:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 #bf360c;
+  }
+
+  .speak-btn {
+    background: #26a69a;
+    color: white;
+    border: none;
+    border-radius: 999px;
+    padding: 16px 26px;
+    font-size: 1.35rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 6px 0 #00695c;
+  }
+  .speak-btn.recording {
+    background: #d32f2f;
+    box-shadow: 0 6px 0 #7f0000;
+    animation: pulseRec 1s infinite;
+  }
+  @keyframes pulseRec {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.06); }
+  }
+
+  /* 遊戲 1：聽音選圖（3張大圖，無中文） */
+  .options-3-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    width: 100%;
+    max-width: 820px;
+    margin-top: 8px;
+  }
+  @media (max-width: 680px) {
+    .options-3-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .pic-option-card {
+    background: #ffffff;
+    border: 5px solid #cfd8dc;
+    border-radius: 28px;
+    padding: 18px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 210px;
+    box-shadow: 0 6px 0 #b0bec5;
+    transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+  }
+  .pic-option-card:active {
+    transform: translateY(4px);
+  }
+  /* 答錯時不出現紅叉，放大正確圖片引導重試 */
+  .pic-option-card.highlight-correct {
+    border-color: #ffb300;
+    background: #fffde7;
+    transform: scale(1.1);
+    box-shadow: 0 0 25px rgba(255, 179, 0, 0.8);
+    z-index: 5;
+  }
+  .pic-option-card.soft-dim {
+    opacity: 0.45;
+  }
+
+  .word-visual {
+    width: 140px;
+    height: 140px;
+    object-fit: contain;
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 5.5rem;
+  }
+
+  /* 遊戲 2：翻牌配對（圖卡配發音卡） */
+  .memory-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    width: 100%;
+    max-width: 760px;
+  }
+  @media (max-width: 600px) {
+    .memory-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .mem-card {
+    aspect-ratio: 1 / 1;
+    border-radius: 22px;
+    border: 4px solid #8d6e63;
+    background: #d7ccc8;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.6rem;
+    font-weight: 900;
+    box-shadow: 0 5px 0 #6d4c41;
+    transition: transform 0.2s, background 0.2s;
+    padding: 8px;
+  }
+  .mem-card.flipped {
+    background: #ffffff;
+    border-color: #ffb300;
+  }
+  .mem-card.matched {
+    background: #c8e6c9;
+    border-color: #2e7d32;
+    cursor: default;
+  }
+
+  /* 遊戲 3：氣球尋寶（無倒數壓力） */
+  .balloon-sky {
+    width: 100%;
+    min-height: 330px;
+    background: linear-gradient(180deg, #81d4fa 0%, #e1f5fe 100%);
+    border-radius: 28px;
+    border: 4px solid #29b6f6;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding: 24px;
+  }
+
+  .balloon-item {
+    width: 165px;
+    height: 195px;
+    border-radius: 50% 50% 50% 50% / 45% 45% 55% 55%;
+    background: radial-gradient(circle at 30% 25%, #ffffff 5%, #ff8a80 35%, #e53935 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    position: relative;
+    box-shadow: inset -8px -10px 18px rgba(0,0,0,0.15), 0 10px 18px rgba(0,0,0,0.12);
+    animation: floatBalloon 3.2s ease-in-out infinite;
+    transition: transform 0.25s;
+  }
+  .balloon-item:nth-child(2) {
+    background: radial-gradient(circle at 30% 25%, #ffffff 5%, #ffd54f 35%, #fb8c00 100%);
+    animation-delay: 0.7s;
+  }
+  .balloon-item:nth-child(3) {
+    background: radial-gradient(circle at 30% 25%, #ffffff 5%, #81c784 35%, #43a047 100%);
+    animation-delay: 1.4s;
+  }
+  .balloon-item::after {
+    content: "";
+    position: absolute;
+    bottom: -36px;
+    width: 3px;
+    height: 36px;
+    background: #546e7a;
+  }
+  @keyframes floatBalloon {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-14px); }
+  }
+  .balloon-item.highlight-correct {
+    transform: scale(1.16) !important;
+    box-shadow: 0 0 28px #ffeb3b;
+  }
+  .balloon-item.popped {
+    transform: scale(0);
+    opacity: 0;
+  }
+
+  .balloon-inner-circle {
+    width: 112px;
+    height: 112px;
+    background: rgba(255,255,255,0.94);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  /* 過關與全班合作彈窗 */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 16px;
+  }
+  .modal-overlay.show {
+    display: flex;
+  }
+  .modal-card {
+    background: #fffdf7;
+    border-radius: 32px;
+    padding: 28px 24px;
+    max-width: 480px;
+    width: 100%;
+    text-align: center;
+    border: 5px solid var(--accent-gold);
+    box-shadow: 0 14px 35px rgba(0,0,0,0.25);
+  }
+
+  .big-action-btn {
+    background: #43a047;
+    color: white;
+    border: none;
+    border-radius: 999px;
+    padding: 16px 34px;
+    font-size: 1.4rem;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #1b5e20;
+    margin-top: 14px;
+  }
+  .big-action-btn:active {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 #1b5e20;
+  }
+
+  /* 教師後台連結小圖示（低調放角落，不干擾學生） */
+  footer {
+    text-align: center;
+    padding: 8px;
+    font-size: 0.95rem;
+    color: #37474f;
+  }
+  .teacher-link {
+    color: #0277bd;
+    text-decoration: underline;
+    font-weight: 700;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<div class="truku-diamond-bar"></div>
+
+<header>
+  <div class="brand-area">
+    <button class="home-btn" onclick="goHome()" aria-label="回部落小島地圖">
+      <span>🏝️</span>
+      <span>太魯閣族語學習島</span>
+    </button>
+    <span id="headerWarrior" class="warrior-avatar" title="部落小勇士">🧒🏽</span>
+  </div>
+
+  <!-- 三大文化徽章收集盒（山豬、溪魚、菱形織紋） -->
+  <div class="badge-rack" title="部落過關徽章">
+    <div class="badge-slot" id="badge-animals" title="動物區：山豬徽章">🐗</div>
+    <div class="badge-slot" id="badge-plants" title="植物食物區：溪魚徽章">🐟</div>
+    <div class="badge-slot" id="badge-body" title="身體部位區：菱形織紋徽章">💠</div>
+  </div>
+
+  <!-- 全班性合作競賽能量條（全班一起收集部落之火，不比個人排名） -->
+  <div class="class-coop-bar" onclick="openClassGoalModal()" title="全班一起點亮部落營火">
+    <span style="font-size:1.5rem;">🔥</span>
+    <div>
+      <div style="font-size:0.85rem;font-weight:800;color:#1b5e20;">全班合作目標</div>
+      <div class="coop-progress-wrap">
+        <div class="coop-progress-fill" id="coopFill"></div>
+      </div>
+    </div>
+    <span id="coopCountText" style="font-weight:900;color:#e65100;">0/30</span>
+  </div>
+</header>
+
+<main>
+  <!-- 畫面 1：部落山林與溪流小島地圖 -->
+  <section id="viewMap" class="island-map">
+    <svg class="river-svg" viewBox="0 0 1000 500" preserveAspectRatio="none">
+      <!-- 蜿蜒的三棧溪流 -->
+      <path d="M -20,420 Q 260,360 480,260 T 1030,110" fill="none" stroke="#29b6f6" stroke-width="46" stroke-linecap="round"/>
+      <path d="M -20,420 Q 260,360 480,260 T 1030,110" fill="none" stroke="#b3e5fc" stroke-width="14" stroke-dasharray="28 22" stroke-linecap="round"/>
+      <!-- 遠山意象 -->
+      <polygon points="80,140 190,25 300,140" fill="#66bb6a" opacity="0.5"/>
+      <polygon points="720,160 850,30 980,160" fill="#43a047" opacity="0.45"/>
+    </svg>
+
+    <div class="map-top-banner">
+      <button class="voice-guide-btn" onclick="playGuideAudio('welcome')">
+        <span>🔊</span>
+        <span>聽聽看怎麼玩</span>
+      </button>
+      <div style="background:rgba(255,255,255,0.88);padding:8px 16px;border-radius:999px;font-weight:800;color:#2e7d32;">
+        🌲 點一個部落區域開始冒險！
+      </div>
+    </div>
+
+    <div class="zones-grid">
+      <div class="zone-card animals" onclick="selectZone('animals')">
+        <div class="zone-icon">🐗🐕</div>
+        <div class="zone-title">動物區</div>
+        <div class="zone-badge-pill">過關得：🐗 山豬徽章</div>
+      </div>
+
+      <div class="zone-card plants" onclick="selectZone('plants')">
+        <div class="zone-icon">🍌🍠</div>
+        <div class="zone-title">植物和食物</div>
+        <div class="zone-badge-pill">過關得：🐟 溪魚徽章</div>
+      </div>
+
+      <div class="zone-card body" onclick="selectZone('body')">
+        <div class="zone-icon">👀✋</div>
+        <div class="zone-title">身體部位</div>
+        <div class="zone-badge-pill">過關得：💠 菱形織紋</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 畫面 2：選擇三種遊戲機制 -->
+  <section id="viewModes" class="stage-box">
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;">
+      <span id="selectedZoneIcon" style="font-size:3rem;">🐗</span>
+      <h2 id="selectedZoneTitle" style="margin:0;font-size:1.8rem;">動物區</h2>
+      <button class="voice-guide-btn" onclick="playGuideAudio('chooseMode')">
+        <span>🔊</span><span>選一種遊戲</span>
+      </button>
+    </div>
+
+    <div class="mode-grid">
+      <button class="mode-btn m1" onclick="startGame('listen')">
+        <span style="font-size:3.6rem;">👂🖼️</span>
+        <span>1. 聽音選圖</span>
+      </button>
+      <button class="mode-btn m2" onclick="startGame('memory')">
+        <span style="font-size:3.6rem;">🃏🔊</span>
+        <span>2. 翻牌配對</span>
+      </button>
+      <button class="mode-btn m3" onclick="startGame('balloon')">
+        <span style="font-size:3.6rem;">🎈🎯</span>
+        <span>3. 氣球尋寶</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- 畫面 3：遊戲進行舞台（每關 5 題 + 跟我唸錄音回放） -->
+  <section id="viewGame" class="stage-box">
+    <!-- 5 題進度點點 -->
+    <div class="dots-progress" id="dotsProgress">
+      <div class="q-dot"></div>
+      <div class="q-dot"></div>
+      <div class="q-dot"></div>
+      <div class="q-dot"></div>
+      <div class="q-dot"></div>
+    </div>
+
+    <!-- 聽音播放 + 跟我唸錄音回放（不評分） -->
+    <div class="audio-action-bar">
+      <button class="big-play-btn" id="btnReplayWord" onclick="playCurrentTargetAudio()">
+        <span>🔊</span>
+        <span>再聽一次</span>
+      </button>
+
+      <button class="speak-btn" id="btnMicRepeat" onclick="toggleRecordPractice()">
+        <span id="micIcon">🎙️</span>
+        <span id="micText">跟我唸</span>
+      </button>
+
+      <button class="speak-btn" id="btnPlayMyVoice" style="display:none;background:#5c6bc0;box-shadow:0 6px 0 #283593;" onclick="playRecordedVoice()">
+        <span>▶️</span>
+        <span>聽我的聲音</span>
+      </button>
+    </div>
+
+    <!-- 動態遊戲內容區 -->
+    <div id="gamePlayfield" style="width:100%;display:flex;justify-content:center;"></div>
+  </section>
+</main>
+
+<footer>
+  <span>花蓮三棧・太魯閣族語一年級學習島</span> ｜
+  <a class="teacher-link" href="teacher.html" target="_blank">👩‍🏫 教師後台（查看學習統計）</a>
+</footer>
+
+<!-- 過關獲得徽章彈窗 -->
+<div class="modal-overlay" id="winModal">
+  <div class="modal-card">
+    <div id="winBadgeIcon" style="font-size:5rem;margin-bottom:8px;">🐗</div>
+    <h2 style="font-size:1.9rem;margin:6px 0;color:#c62828;">Biyax su balay! 太棒了！</h2>
+    <p id="winMessage" style="font-size:1.25rem;font-weight:700;color:#37474f;">你獲得了部落徽章，也幫全班點亮 5 顆營火！</p>
+    <button class="big-action-btn" onclick="closeWinModal()">🏝️ 回到部落小島</button>
+  </div>
+</div>
+
+<!-- 全班合作競賽說明彈窗 -->
+<div class="modal-overlay" id="coopModal">
+  <div class="modal-card">
+    <div style="font-size:4rem;">🔥🏕️🔥</div>
+    <h2 style="font-size:1.7rem;margin:8px 0;color:#2e7d32;">全班一起點亮部落營火！</h2>
+    <p style="font-size:1.15rem;line-height:1.6;color:#37474f;">
+      我們不和同學比第一名！<br>
+      全班每一位小朋友每完成 1 關（5 題），就會幫班級加上 <b>5 顆營火能量</b>。<br>
+      當全班一起集滿 <b>30 顆能量</b>，就能點亮「部落大營火」！
+    </p>
+    <div style="font-size:1.5rem;font-weight:900;color:#e65100;margin:10px 0;" id="coopModalStat">目前全班能量：0 / 30</div>
+    <button class="big-action-btn" onclick="document.getElementById('coopModal').classList.remove('show')">👍 繼續加油！</button>
+  </div>
+</div>
+
+<script>
+// ==========================================
+// 1. 詞彙資料 JSON 陣列（教師可自行填入音檔路徑與圖片）
+// ==========================================
+const VOCAB_LIST = [
+  {
+    "id": "ani_1",
+    "zone": "animals",
+    "族語": "huling",
+    "中文": "狗",
+    "圖片": "images/huling.jpg",
+    "音檔路徑": "audio/huling.mp3",
+    "emoji": "🐕"
+  },
+  {
+    "id": "ani_2",
+    "zone": "animals",
+    "族語": "ngiyaw",
+    "中文": "貓",
+    "圖片": "images/ngiyaw.png",
+    "音檔路徑": "audio/ngiyaw.mp3",
+    "emoji": "🐈"
+  },
+  {
+    "id": "ani_3",
+    "zone": "animals",
+    "族語": "babuy",
+    "中文": "豬",
+    "圖片": "images/babuy.jpg",
+    "音檔路徑": "audio/babuy.mp3",
+    "emoji": "🐖"
+  },
+  {
+    "id": "ani_4",
+    "zone": "animals",
+    "族語": "kacing",
+    "中文": "牛",
+    "圖片": "images/kacing.jpg",
+    "音檔路徑": "audio/kacing.mp3",
+    "emoji": "🐂"
+  },
+  {
+    "id": "ani_5",
+    "zone": "animals",
+    "族語": "mirit",
+    "中文": "羊",
+    "圖片": "images/mirit.jpg",
+    "音檔路徑": "audio/mirit.mp3",
+    "emoji": "🐐"
+  },
+  {
+    "id": "ani_6",
+    "zone": "animals",
+    "族語": "rungay",
+    "中文": "猴",
+    "圖片": "images/rungay.jpg",
+    "音檔路徑": "audio/rungay.mp3",
+    "emoji": "🐒"
+  },
+  {
+    "id": "ani_7",
+    "zone": "animals",
+    "族語": "qowlit",
+    "中文": "鼠",
+    "圖片": "images/qowlit.jpg",
+    "音檔路徑": "audio/qowlit.mp3",
+    "emoji": "🐁"
+  },
+  {
+    "id": "ani_8",
+    "zone": "animals",
+    "族語": "rudux",
+    "中文": "雞",
+    "圖片": "images/rudux.jpg",
+    "音檔路徑": "audio/rudux.mp3",
+    "emoji": "🐓"
+  },
+  {
+    "id": "ani_9",
+    "zone": "animals",
+    "族語": "qbhni",
+    "中文": "鳥",
+    "圖片": "images/qbhni.jpg",
+    "音檔路徑": "audio/qbhni.mp3",
+    "emoji": "🐦"
+  },
+  {
+    "id": "ani_10",
+    "zone": "animals",
+    "族語": "qsurux",
+    "中文": "魚",
+    "圖片": "images/qsurux.jpg",
+    "音檔路徑": "audio/qsurux.mp3",
+    "emoji": "🐟"
+  },
+  {
+    "id": "plt_1",
+    "zone": "plants",
+    "族語": "phpah",
+    "中文": "花",
+    "圖片": "images/phpah.jpg",
+    "音檔路徑": "audio/phpah.mp3",
+    "emoji": "🌸"
+  },
+  {
+    "id": "plt_2",
+    "zone": "plants",
+    "族語": "spriq",
+    "中文": "草",
+    "圖片": "images/spriq.jpg",
+    "音檔路徑": "audio/spriq.mp3",
+    "emoji": "🌿"
+  },
+  {
+    "id": "plt_3",
+    "zone": "plants",
+    "族語": "qhuni",
+    "中文": "樹",
+    "圖片": "images/qhuni.jpg",
+    "音檔路徑": "audio/qhuni.mp3",
+    "emoji": "🌳"
+  },
+  {
+    "id": "plt_4",
+    "zone": "plants",
+    "族語": "rnabaw",
+    "中文": "葉子",
+    "圖片": "images/rnabaw.jpg",
+    "音檔路徑": "audio/rnabaw.mp3",
+    "emoji": "🍃"
+  },
+  {
+    "id": "plt_5",
+    "zone": "plants",
+    "族語": "bunga",
+    "中文": "地瓜",
+    "圖片": "images/bunga.jpg",
+    "音檔路徑": "audio/bunga.mp3",
+    "emoji": "🍠"
+  },
+  {
+    "id": "plt_6",
+    "zone": "plants",
+    "族語": "sqmu",
+    "中文": "玉米",
+    "圖片": "images/sqmu.jpg",
+    "音檔路徑": "audio/sqmu.mp3",
+    "emoji": "🌽"
+  },
+  {
+    "id": "plt_7",
+    "zone": "plants",
+    "族語": "payay",
+    "中文": "稻子",
+    "圖片": "images/payay.jpg",
+    "音檔路徑": "audio/payay.mp3",
+    "emoji": "🌾"
+  },
+  {
+    "id": "plt_8",
+    "zone": "plants",
+    "族語": "blbul",
+    "中文": "香蕉",
+    "圖片": "images/blbul.jpg",
+    "音檔路徑": "audio/blbul.mp3",
+    "emoji": "🍌"
+  },
+  {
+    "id": "plt_9",
+    "zone": "plants",
+    "族語": "mami",
+    "中文": "橘子",
+    "圖片": "images/mami.jpg",
+    "音檔路徑": "audio/mami.mp3",
+    "emoji": "🍊"
+  },
+  {
+    "id": "plt_10",
+    "zone": "plants",
+    "族語": "sibus",
+    "中文": "甘蔗",
+    "圖片": "images/sibus.jpg",
+    "音檔路徑": "audio/sibus.mp3",
+    "emoji": "🎋"
+  },
+  {
+    "id": "bdy_1",
+    "zone": "body",
+    "族語": "dowriq",
+    "中文": "眼睛",
+    "圖片": "images/dowriq.jpg",
+    "音檔路徑": "audio/dowriq.mp3",
+    "emoji": "👀"
+  },
+  {
+    "id": "bdy_2",
+    "zone": "body",
+    "族語": "birat",
+    "中文": "耳朵",
+    "圖片": "images/birat.jpg",
+    "音檔路徑": "audio/birat.mp3",
+    "emoji": "👂"
+  },
+  {
+    "id": "bdy_3",
+    "zone": "body",
+    "族語": "muhing",
+    "中文": "鼻子",
+    "圖片": "images/muhing.jpg",
+    "音檔路徑": "audio/muhing.mp3",
+    "emoji": "👃"
+  },
+  {
+    "id": "bdy_4",
+    "zone": "body",
+    "族語": "quwaq",
+    "中文": "嘴巴",
+    "圖片": "images/quwaq.jpg",
+    "音檔路徑": "audio/quwaq.mp3",
+    "emoji": "👄"
+  },
+  {
+    "id": "bdy_5",
+    "zone": "body",
+    "族語": "gupun",
+    "中文": "牙齒",
+    "圖片": "images/gupun.jpg",
+    "音檔路徑": "audio/gupun.mp3",
+    "emoji": "🦷"
+  },
+  {
+    "id": "bdy_6",
+    "zone": "body",
+    "族語": "tunux",
+    "中文": "頭",
+    "圖片": "images/tunux.jpg",
+    "音檔路徑": "audio/tunux.mp3",
+    "emoji": "🧑"
+  },
+  {
+    "id": "bdy_7",
+    "zone": "body",
+    "族語": "sneunux",
+    "中文": "頭髮",
+    "圖片": "images/sneunux.jpg",
+    "音檔路徑": "audio/sneunux.mp3",
+    "emoji": "💇"
+  },
+  {
+    "id": "bdy_8",
+    "zone": "body",
+    "族語": "dqras",
+    "中文": "臉",
+    "圖片": "images/dqras.jpg",
+    "音檔路徑": "audio/dqras.mp3",
+    "emoji": "😊"
+  },
+  {
+    "id": "bdy_9",
+    "zone": "body",
+    "族語": "baga",
+    "中文": "手",
+    "圖片": "images/baga.jpg",
+    "音檔路徑": "audio/baga.mp3",
+    "emoji": "✋"
+  },
+  {
+    "id": "bdy_10",
+    "zone": "body",
+    "族語": "qaqay",
+    "中文": "腳",
+    "圖片": "images/qaqay.jpg",
+    "音檔路徑": "audio/qaqay.mp3",
+    "emoji": "🦶"
+  }
+];
+
+// 系統語音與稱讚音檔設定（教師可替換為自己的錄音檔路徑）
+const SYSTEM_AUDIO = {
+  praise: "audio/praise_biyax_su_balay.mp3", // 答對稱讚語音（音檔由老師提供）
+  welcome: "audio/guide_welcome.mp3",
+  chooseMode: "audio/guide_choose_mode.mp3"
+};
+
+// ==========================================
+// 2. localStorage 學習紀錄與智慧複習機制
+// ==========================================
+const STORAGE_KEY = "truku_g1_island_stats_v1";
+
+function loadStats() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return {
+    words: {}, // { id: { correct: 0, wrong: 0, streak: 0 } }
+    badges: { animals: false, plants: false, body: false },
+    classStars: 0
+  };
+}
+
+function saveStats(stats) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(stats));
+}
+
+let appStats = loadStats();
+
+function getWordStat(id) {
+  if (!appStats.words[id]) {
+    appStats.words[id] = { correct: 0, wrong: 0, streak: 0 };
+  }
+  return appStats.words[id];
+}
+
+function recordAnswer(wordId, isCorrect) {
+  const st = getWordStat(wordId);
+  if (isCorrect) {
+    st.correct += 1;
+    st.streak += 1;
+  } else {
+    st.wrong += 1;
+    st.streak = 0; // 答錯歸零連對，提高出現權重
+  }
+  saveStats(appStats);
+}
+
+// 依據答錯紀錄與精熟度挑選本關 5 題（答錯的詞優先出現，精熟的詞降低頻率）
+function buildAdaptiveQueue(zone) {
+  const pool = VOCAB_LIST.filter(w => w.zone === zone);
+  // 計算每個詞的權重：答錯越多權重越高；連續答對 >= 3 次視為精熟，降低出現頻率
+  const weighted = pool.map(word => {
+    const st = getWordStat(word.id);
+    let weight = 10 + (st.wrong * 8) - (st.streak >= 3 ? 6 : st.streak * 1.5);
+    if (weight < 2) weight = 2; // 保留最低出現機率
+    return { word, weight };
+  });
+
+  // 依權重抽出 5 題（優先挑出有答錯紀錄的詞）
+  const selected = [];
+  const tempPool = [...weighted];
+  while (selected.length < 5 && tempPool.length > 0) {
+    const totalW = tempPool.reduce((sum, item) => sum + item.weight, 0);
+    let r = Math.random() * totalW;
+    let chosenIdx = 0;
+    for (let i = 0; i < tempPool.length; i++) {
+      r -= tempPool[i].weight;
+      if (r <= 0) {
+        chosenIdx = i;
+        break;
+      }
+    }
+    selected.push(tempPool[chosenIdx].word);
+    tempPool.splice(chosenIdx, 1);
+  }
+  return selected;
+}
+
+// ==========================================
+// 3. 音效與語音播放（支援老師自訂音檔 + 無音檔時的溫和提示音）
+// ==========================================
+let currentAudioObj = null;
+
+function playAudioFile(src, fallbackLabel = "") {
+  if (currentAudioObj) {
+    currentAudioObj.pause();
+    currentAudioObj = null;
+  }
+  const audio = new Audio(src);
+  currentAudioObj = audio;
+  audio.play().catch(() => {
+    // 若老師尚未放入實體 mp3 檔案，播放溫和的提示音並於主控台顯示檔名方便老師對照
+    playGentleChime(520, 0.18);
+    console.log("待填入老師錄音檔：", src, fallbackLabel);
+  });
+}
+
+// Web Audio 柔和音效（無刺耳聲響）
+function playGentleChime(freq = 523.25, duration = 0.25) {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(freq, ctx.currentTime);
+    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + duration);
+  } catch (e) {}
+}
+
+function playPraiseEffect() {
+  // 播放老師提供的稱讚語音 + 角色小跳一下
+  playAudioFile(SYSTEM_AUDIO.praise, "稱讚語音");
+  playGentleChime(659.25, 0.18);
+  setTimeout(() => playGentleChime(783.99, 0.28), 140);
+
+  const hero = document.getElementById("headerWarrior");
+  hero.classList.remove("warrior-jump");
+  void hero.offsetWidth;
+  hero.classList.add("warrior-jump");
+}
+
+function playGuideAudio(type) {
+  if (SYSTEM_AUDIO[type]) {
+    playAudioFile(SYSTEM_AUDIO[type], type);
+  }
+}
+
+// ==========================================
+// 4. 「跟我唸」麥克風錄音與回放（不做評分，鼓勵開口）
+// ==========================================
+let mediaRecorder = null;
+let recordedChunks = [];
+let recordedAudioUrl = null;
+let isRecording = false;
+
+async function toggleRecordPractice() {
+  const btn = document.getElementById("btnMicRepeat");
+  const textEl = document.getElementById("micText");
+  const iconEl = document.getElementById("micIcon");
+
+  if (!isRecording) {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      recordedChunks = [];
+      mediaRecorder = new MediaRecorder(stream);
+      mediaRecorder.ondataavailable = e => {
+        if (e.data.size > 0) recordedChunks.push(e.data);
+      };
+      mediaRecorder.onstop = () => {
+        const blob = new Blob(recordedChunks, { type: "audio/webm" });
+        if (recordedAudioUrl) URL.revokeObjectURL(recordedAudioUrl);
+        recordedAudioUrl = URL.createObjectURL(blob);
+        document.getElementById("btnPlayMyVoice").style.display = "flex";
+        stream.getTracks().forEach(t => t.stop());
+      };
+      mediaRecorder.start();
+      isRecording = true;
+      btn.classList.add("recording");
+      iconEl.textContent = "⏹️";
+      textEl.textContent = "說完了按這裡";
+    } catch (err) {
+      alert("請允許瀏覽器使用麥克風，就可以練習「跟我唸」囉！");
+    }
+  } else {
+    if (mediaRecorder && mediaRecorder.state !== "inactive") {
+      mediaRecorder.stop();
+    }
+    isRecording = false;
+    btn.classList.remove("recording");
+    iconEl.textContent = "🎙️";
+    textEl.textContent = "跟我唸";
+  }
+}
+
+function playRecordedVoice() {
+  if (recordedAudioUrl) {
+    const audio = new Audio(recordedAudioUrl);
+    audio.play();
+  }
+}
+
+// ==========================================
+// 5. 遊戲流程與三種互動機制
+// ==========================================
+let currentZone = "animals";
+let currentMode = "listen";
+let questionQueue = [];
+let currentQIndex = 0;
+let wrongInCurrentQ = false;
+
+const ZONE_META = {
+  animals: { title: "動物區", icon: "🐗", badgeName: "山豬徽章" },
+  plants:  { title: "植物和食物", icon: "🐟", badgeName: "溪魚徽章" },
+  body:    { title: "身體部位", icon: "💠", badgeName: "菱形織紋徽章" }
+};
+
+function refreshHeaderUI() {
+  ["animals", "plants", "body"].forEach(z => {
+    const el = document.getElementById("badge-" + z);
+    if (appStats.badges[z]) el.classList.add("earned");
+  });
+  const stars = appStats.classStars || 0;
+  const pct = Math.min(100, (stars / 30) * 100);
+  document.getElementById("coopFill").style.width = pct + "%";
+  document.getElementById("coopCountText").textContent = `${stars}/30`;
+  document.getElementById("coopModalStat").textContent = `目前全班能量：${stars} / 30`;
+}
+
+function goHome() {
+  document.getElementById("viewMap").style.display = "block";
+  document.getElementById("viewModes").classList.remove("active");
+  document.getElementById("viewGame").classList.remove("active");
+  refreshHeaderUI();
+}
+
+function selectZone(zone) {
+  currentZone = zone;
+  document.getElementById("viewMap").style.display = "none";
+  document.getElementById("viewGame").classList.remove("active");
+  document.getElementById("viewModes").classList.add("active");
+  document.getElementById("selectedZoneIcon").textContent = ZONE_META[zone].icon;
+  document.getElementById("selectedZoneTitle").textContent = ZONE_META[zone].title;
+}
+
+function startGame(mode) {
+  currentMode = mode;
+  questionQueue = buildAdaptiveQueue(currentZone);
+  currentQIndex = 0;
+  document.getElementById("btnPlayMyVoice").style.display = "none";
+
+  document.getElementById("viewModes").classList.remove("active");
+  document.getElementById("viewGame").classList.add("active");
+
+  if (mode === "memory") {
+    renderMemoryGame();
+  } else {
+    renderQuestion();
+  }
+}
+
+function updateDots() {
+  const dots = document.querySelectorAll("#dotsProgress .q-dot");
+  dots.forEach((d, idx) => {
+    d.className = "q-dot";
+    if (idx < currentQIndex) d.classList.add("done");
+    else if (idx === currentQIndex) d.classList.add("current");
+  });
+}
+
+function playCurrentTargetAudio() {
+  const target = questionQueue[currentQIndex];
+  if (target) {
+    playAudioFile(target.音檔路徑, target.族語);
+  }
+}
+
+// 渲染圖片元件（若老師尚未放圖檔，自動顯示對應大圖示 emoji，畫面不顯示中文）
+function createWordImageHTML(wordObj) {
+  return `
+    <div class="word-visual">
+      <img src="${wordObj.圖片}" alt="${wordObj.族語}"
+           style="width:100%;height:100%;object-fit:contain;border-radius:16px;"
+           onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+      <div style="display:none;width:100%;height:100%;align-items:center;justify-content:center;font-size:5.2rem;">
+        ${wordObj.emoji}
+      </div>
+    </div>
+  `;
+}
+
+function getThreeOptions(targetWord) {
+  const others = VOCAB_LIST.filter(w => w.zone === currentZone && w.id !== targetWord.id);
+  const shuffledOthers = others.sort(() => Math.random() - 0.5).slice(0, 2);
+  return [targetWord, ...shuffledOthers].sort(() => Math.random() - 0.5);
+}
+
+function renderQuestion() {
+  if (currentQIndex >= 5) {
+    finishRound();
+    return;
+  }
+  wrongInCurrentQ = false;
+  updateDots();
+  const target = questionQueue[currentQIndex];
+  const options = getThreeOptions(target);
+  const field = document.getElementById("gamePlayfield");
+
+  // 自動播放題目語音
+  setTimeout(() => playCurrentTargetAudio(), 250);
+
+  if (currentMode === "listen") {
+    // 機制 1：聽音選圖（3 張圖，不顯示中文）
+    field.innerHTML = `
+      <div class="options-3-grid">
+        ${options.map(opt => `
+          <div class="pic-option-card" id="opt-${opt.id}" onclick="handleChoice('${opt.id}')">
+            ${createWordImageHTML(opt)}
+          </div>
+        `).join("")}
+      </div>
+    `;
+  } else if (currentMode === "balloon") {
+    // 機制 3：氣球尋寶（無倒數壓力）
+    field.innerHTML = `
+      <div class="balloon-sky">
+        ${options.map(opt => `
+          <div class="balloon-item" id="opt-${opt.id}" onclick="handleChoice('${opt.id}')">
+            <div class="balloon-inner-circle">
+              ${createWordImageHTML(opt)}
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    `;
+  }
+}
+
+function handleChoice(chosenId) {
+  const target = questionQueue[currentQIndex];
+  const isCorrect = chosenId === target.id;
+
+  if (isCorrect) {
+    // 答對：記錄統計（若本題之前沒答錯才計為一次順利答對）
+    if (!wrongInCurrentQ) {
+      recordAnswer(target.id, true);
+    }
+    playPraiseEffect();
+
+    if (currentMode === "balloon") {
+      const el = document.getElementById("opt-" + chosenId);
+      if (el) el.classList.add("popped");
+    }
+
+    setTimeout(() => {
+      currentQIndex += 1;
+      renderQuestion();
+    }, 950);
+  } else {
+    // 答錯：不扣分、不出現紅叉，放大正確圖片並重播發音，讓孩子重試
+    if (!wrongInCurrentQ) {
+      recordAnswer(target.id, false);
+      wrongInCurrentQ = true;
+      // 答錯的詞在同一關後段優先再出現一次（若尚未到最後一題）
+      if (currentQIndex < 4) {
+        questionQueue[4] = target;
+      }
+    }
+
+    playCurrentTargetAudio();
+
+    // 淡化點錯的選項，放大正確選項引導孩子點擊
+    document.querySelectorAll("[id^='opt-']").forEach(el => {
+      if (el.id === "opt-" + target.id) {
+        el.classList.add("highlight-correct");
+        el.classList.remove("soft-dim");
+      } else {
+        el.classList.add("soft-dim");
+      }
+    });
+  }
+}
+
+// 機制 2：翻牌配對（5 組圖卡配 5 張發音卡，翻對時自動播放音檔）
+let memCards = [];
+let flippedIndices = [];
+let matchedCount = 0;
+let lockBoard = false;
+
+function renderMemoryGame() {
+  currentQIndex = 0;
+  matchedCount = 0;
+  flippedIndices = [];
+  lockBoard = false;
+  updateDots();
+
+  // 建立 5 組配對（每題 1 張圖卡 + 1 張發音卡）
+  const pairs = [];
+  questionQueue.forEach(w => {
+    pairs.push({ word: w, type: "image" });
+    pairs.push({ word: w, type: "audio" });
+  });
+  memCards = pairs.sort(() => Math.random() - 0.5);
+
+  const field = document.getElementById("gamePlayfield");
+  field.innerHTML = `
+    <div class="memory-grid">
+      ${memCards.map((c, idx) => `
+        <div class="mem-card" id="mem-${idx}" onclick="flipMemCard(${idx})">
+          <span>🌿</span>
+        </div>
+      `).join("")}
+    </div>
+  `;
+}
+
+function flipMemCard(idx) {
+  if (lockBoard) return;
+  const cardEl = document.getElementById("mem-" + idx);
+  if (cardEl.classList.contains("flipped") || cardEl.classList.contains("matched")) return;
+
+  const item = memCards[idx];
+  cardEl.classList.add("flipped");
+
+  if (item.type === "audio") {
+    cardEl.innerHTML = `<span style="font-size:3rem;">🔊</span>`;
+    playAudioFile(item.word.音檔路徑, item.word.族語);
+  } else {
+    cardEl.innerHTML = createWordImageHTML(item.word);
+  }
+
+  flippedIndices.push(idx);
+
+  if (flippedIndices.length === 2) {
+    lockBoard = true;
+    const [i1, i2] = flippedIndices;
+    const c1 = memCards[i1];
+    const c2 = memCards[i2];
+
+    if (c1.word.id === c2.word.id && c1.type !== c2.type) {
+      // 翻對：自動播放音檔並標記完成
+      recordAnswer(c1.word.id, true);
+      playAudioFile(c1.word.音檔路徑, c1.word.族語);
+      setTimeout(() => {
+        document.getElementById("mem-" + i1).classList.add("matched");
+        document.getElementById("mem-" + i2).classList.add("matched");
+        matchedCount += 1;
+        currentQIndex = matchedCount;
+        updateDots();
+        flippedIndices = [];
+        lockBoard = false;
+        if (matchedCount === 5) {
+          playPraiseEffect();
+          setTimeout(finishRound, 800);
+        }
+      }, 500);
+    } else {
+      // 沒配對成功：溫和蓋回去，不扣分
+      recordAnswer(c1.word.id, false);
+      setTimeout(() => {
+        [i1, i2].forEach(i => {
+          const el = document.getElementById("mem-" + i);
+          el.classList.remove("flipped");
+          el.innerHTML = `<span>🌿</span>`;
+        });
+        flippedIndices = [];
+        lockBoard = false;
+      }, 950);
+    }
+  }
+}
+
+// 過關結算：發放文化徽章 + 增加全班合作能量
+function finishRound() {
+  appStats.badges[currentZone] = true;
+  appStats.classStars = (appStats.classStars || 0) + 5;
+  saveStats(appStats);
+  refreshHeaderUI();
+
+  const meta = ZONE_META[currentZone];
+  document.getElementById("winBadgeIcon").textContent = meta.icon;
+  document.getElementById("winMessage").textContent =
+    `你獲得了「${meta.badgeName}」，也幫全班點亮 5 顆營火！`;
+  document.getElementById("winModal").classList.add("show");
+}
+
+function closeWinModal() {
+  document.getElementById("winModal").classList.remove("show");
+  goHome();
+}
+
+function openClassGoalModal() {
+  refreshHeaderUI();
+  document.getElementById("coopModal").classList.add("show");
+}
+
+// 初始化畫面
+refreshHeaderUI();
+</script>
+</body>
+</html>
